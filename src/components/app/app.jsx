@@ -18,8 +18,7 @@ class App extends Component {
                 { name: 'message 2.0', listened: 67, increase: true, rise: false, id: 3 }
             ],
             term: '',
-            faveFilter: 'all',
-            listenedFilter: 'all'
+            filter: 'all'
         }
     }
    
@@ -61,51 +60,29 @@ class App extends Component {
         this.setState({term: term});
     }
 
-    onSearchByFave = (items, faveFilter, listenedFilter) => {
-        if (faveFilter === 'fave') {
-            return items.filter(track => track.increase === true);
+    filterPost = (items, filter) => {
+        switch (filter) {
+            case 'fave':
+                  return items.filter(track => track.increase === true);
+            case 'more 15 times':
+                  return items.filter(track => track.listened > 15);
+            default:
+                return items;
         }
-        return items;
-    }
-    
-    onUpdateFave = (faveFilter) => {
-        this.setState({
-            faveFilter,
-            listenedFilter: 'all'
-        });
     }
 
-    onListenedFilter = (items, listenedFilter) => {
-        if (listenedFilter === '15 times')  {
-            return items.filter(track => track.listened > 15);
-        }
-        return items;
-    }
-
-    onUpdateListened = (listenedFilter) => {
-        this.setState({
-            faveFilter: 'all',    
-            listenedFilter
-        });
-    }
-
-    onUpdateAll = () => {
-        this.setState({
-            faveFilter: 'all',
-            listenedFilter: 'all'
-        })
+    onFilterSelect = (filter) => {
+        this.setState({filter});
     }
 
     render() {
-        const { data, term, faveFilter, listenedFilter } = this.state;
+        const { data, term, filter } = this.state;
 
         const tracks = this.state.data.length;
 	    const increased = this.state.data
                         .filter(item => item.increase === true).length;
         
-        const searchData = this.searchSound(data, term);
-        const favedData = this.onSearchByFave(searchData, faveFilter);
-        const visibleData = this.onListenedFilter(favedData, listenedFilter);
+        const visibleData = this.filterPost(this.searchSound(data, term), filter);
 
         return (
             <div className="app">
@@ -115,9 +92,7 @@ class App extends Component {
                 <div className="search-panel">
                     <SearchPanel onUpdateSearch={this.onUpdateSearch} />
                     <AppFilter
-                    onUpdateFave={this.onUpdateFave} 
-                    onUpdateListened={this.onUpdateListened} 
-                    onUpdateAll={this.onUpdateAll} />
+                    filter={filter} onFilterSelect={this.onFilterSelect}/>
                 </div>
                 <SoundsList data={visibleData}
                 onDelete={this.deleteItem}
