@@ -4,9 +4,9 @@ const AppFilter = (props) =>  {
     return (
         <div className="btn-group">
             <button 
-                className="btn btn-light" 
+                className="btn btn-outline-light" 
                 type="button"
-                onClick={() => props.onUpdateFave('all')}>
+                onClick={() => props.onUpdateAll('all')}>
                 All sounds
             </button>
             <button 
@@ -17,8 +17,9 @@ const AppFilter = (props) =>  {
             </button>
             <button 
                 className="btn btn-outline-light" 
-                type="button">
-                Listened more 15
+                type="button"
+                onClick={() => props.onUpdateListened('15 times')}>
+                Listened more 15 times
             </button>
         </div>
     )
