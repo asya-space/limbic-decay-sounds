@@ -18,7 +18,8 @@ class App extends Component {
                 { name: 'message 2.0', listened: 67, increase: true, rise: false, id: 3 }
             ],
             term: '',
-            faveFilter: 'all'
+            faveFilter: 'all',
+            listenedFilter: 'all'
         }
     }
    
@@ -60,7 +61,7 @@ class App extends Component {
         this.setState({term: term});
     }
 
-    onSearchByFave = (items, faveFilter) => {
+    onSearchByFave = (items, faveFilter, listenedFilter) => {
         if (faveFilter === 'fave') {
             return items.filter(track => track.increase === true);
         }
@@ -68,17 +69,43 @@ class App extends Component {
     }
     
     onUpdateFave = (faveFilter) => {
-        this.setState({faveFilter});
+        this.setState({
+            faveFilter,
+            listenedFilter: 'all'
+        });
+    }
+
+    onListenedFilter = (items, listenedFilter) => {
+        if (listenedFilter === '15 times')  {
+            return items.filter(track => track.listened > 15);
+        }
+        return items;
+    }
+
+    onUpdateListened = (listenedFilter) => {
+        this.setState({
+            faveFilter: 'all',    
+            listenedFilter
+        });
+    }
+
+    onUpdateAll = () => {
+        this.setState({
+            faveFilter: 'all',
+            listenedFilter: 'all'
+        })
     }
 
     render() {
-        const { data, term, faveFilter } = this.state;
+        const { data, term, faveFilter, listenedFilter } = this.state;
 
-        const tracks = this.state.data.length
+        const tracks = this.state.data.length;
 	    const increased = this.state.data
                         .filter(item => item.increase === true).length;
         
-        const visibleData = this.onSearchByFave(this.searchSound(data, term), faveFilter);
+        const searchData = this.searchSound(data, term);
+        const favedData = this.onSearchByFave(searchData, faveFilter);
+        const visibleData = this.onListenedFilter(favedData, listenedFilter);
 
         return (
             <div className="app">
@@ -88,7 +115,9 @@ class App extends Component {
                 <div className="search-panel">
                     <SearchPanel onUpdateSearch={this.onUpdateSearch} />
                     <AppFilter
-                    onUpdateFave={this.onUpdateFave} />
+                    onUpdateFave={this.onUpdateFave} 
+                    onUpdateListened={this.onUpdateListened} 
+                    onUpdateAll={this.onUpdateAll} />
                 </div>
                 <SoundsList data={visibleData}
                 onDelete={this.deleteItem}
