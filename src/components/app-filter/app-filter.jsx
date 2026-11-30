@@ -1,26 +1,28 @@
 import './app-filter.css';
 
 const AppFilter = (props) =>  {
+    const buttonsData = [
+        { name: 'all', label: 'All sounds' },
+        { name: 'fave', label: 'Favorites' },
+        { name: 'more 15 times', label: 'Listened more 15 times' }
+    ]
+
+    const buttons = buttonsData.map(({name, label}) => {
+        const active = props.filter === name;
+        const clazz = active ? 'btn-light' : 'btn-outline-light';
+
+        return (
+            <button 
+                className={`btn ${clazz}`} 
+                type="button" key={name}
+                onClick={() => props.onFilterSelect(name)}>
+                {label}
+            </button>
+        )
+    })
     return (
         <div className="btn-group">
-            <button 
-                className="btn btn-outline-light" 
-                type="button"
-                onClick={() => props.onUpdateAll('all')}>
-                All sounds
-            </button>
-            <button 
-                className="btn btn-outline-light" 
-                type="button"
-                onClick={() => props.onUpdateFave('fave')}>
-                Favorites
-            </button>
-            <button 
-                className="btn btn-outline-light" 
-                type="button"
-                onClick={() => props.onUpdateListened('15 times')}>
-                Listened more 15 times
-            </button>
+            {buttons}
         </div>
     )
 }
